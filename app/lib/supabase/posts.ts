@@ -35,6 +35,14 @@ function countOf(rows: CountRow | undefined): number {
   return Number(rows?.[0]?.count ?? 0);
 }
 
+/**
+ * 클라이언트가 페이지를 떠나면 진행 중인 Supabase 요청이 abort 된다.
+ * 이때는 에러 오버레이/로그를 만들지 않고 빈 결과로 처리한다.
+ */
+function isAbortError(error: { message?: string } | null): boolean {
+  return Boolean(error?.message?.toLowerCase().includes("aborted"));
+}
+
 function mapListItem(row: ListRow): PostListItem {
   return {
     id: row.id,
@@ -96,6 +104,9 @@ export async function getPosts({
   const { data, error, count } = await query;
 
   if (error) {
+    if (isAbortError(error)) {
+      return { posts: [], total: 0, page: currentPage };
+    }
     throw new Error(`글 목록 조회 실패: ${error.message}`);
   }
 
@@ -122,6 +133,7 @@ export async function getNotices(limit = 5): Promise<NoticeItem[]> {
     .limit(limit);
 
   if (error) {
+    if (isAbortError(error)) return [];
     throw new Error(`공지 조회 실패: ${error.message}`);
   }
 
@@ -137,6 +149,7 @@ export async function getPost(id: string): Promise<PostDetail | null> {
     .maybeSingle();
 
   if (error) {
+    if (isAbortError(error)) return null;
     throw new Error(`글 조회 실패: ${error.message}`);
   }
   if (!data) return null;
@@ -184,6 +197,7 @@ export async function getComments(postId: string): Promise<CommentRow[]> {
     .order("created_at", { ascending: true });
 
   if (error) {
+    if (isAbortError(error)) return [];
     throw new Error(`댓글 조회 실패: ${error.message}`);
   }
 
