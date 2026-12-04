@@ -41,6 +41,13 @@ Clerk로 로그인하고 Supabase(Postgres + Storage)에 글·댓글·첨부파�
 /sign-in, /sign-up    Clerk
 ```
 
+## 배포
+
+- Production: <https://08boardsupabase.vercel.app>
+- Vercel 프로젝트: `08_board_supabase` (Louis' projects)
+- Vercel 환경변수: Production / Preview 에 `.env.local` 과 동일한 8개 값 등록
+- `master` 브랜치에 push하면 자동 배포됩니다 (Git 연동 후).
+
 ## 시작하기
 
 ```bash

@@ -57,7 +57,7 @@ export function PostRow({ post }: { post: PostListItem }) {
                   alt=""
                   width={16}
                   height={16}
-                  className="rounded-full object-cover"
+                  className="h-4 w-4 shrink-0 rounded-full object-cover"
                 />
               ) : (
                 <span className="grid h-4 w-4 place-items-center rounded-full bg-slate-200 text-[9px] font-semibold text-slate-500">

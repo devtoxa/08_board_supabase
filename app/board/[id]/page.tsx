@@ -91,7 +91,7 @@ export default async function PostDetailPage({
                 alt=""
                 width={36}
                 height={36}
-                className="rounded-full object-cover"
+                className="h-9 w-9 shrink-0 rounded-full object-cover"
               />
             ) : (
               <span className="grid h-9 w-9 place-items-center rounded-full bg-slate-200 text-sm font-semibold text-slate-500">

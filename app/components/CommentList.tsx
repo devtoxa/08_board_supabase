@@ -37,14 +37,14 @@ export function CommentList({
             isAdmin);
 
         return (
-          <li key={comment.id} className="flex gap-3 py-4">
+          <li key={comment.id} className="flex items-start gap-3 py-4">
             {comment.author_image_url ? (
               <Image
                 src={comment.author_image_url}
                 alt=""
                 width={28}
                 height={28}
-                className="mt-0.5 rounded-full object-cover"
+                className="mt-0.5 h-7 w-7 shrink-0 rounded-full object-cover"
               />
             ) : (
               <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-200 text-[11px] font-semibold text-slate-500">
