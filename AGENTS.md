@@ -36,3 +36,64 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## 게시판 프로젝트 컨텍스트 (사람이 읽는 문서)
+
+Clerk 로그인 + Supabase(Postgres/Storage)로 만든 게시판입니다.
+`07_blog_supabase`의 Clerk + Supabase 패턴을 이어받았습니다. 자세한 셋업은 `README.md` 참고.
+
+### 실행 / 검증
+```bash
+npm run dev                  # http://localhost:3000 -> /board 로 이동
+npx tsc --noEmit             # 타입 검사
+npm run lint
+npm run build
+```
+
+- 시작 확인: `/board` 목록 -> 로그인 -> 글쓰기(첨부) -> 상세 -> 좋아요/댓글 -> 본인 글 수정/삭제
+- dev 로그: `.next/dev/logs/next-development.log`
+
+### 구조 규칙
+
+- App Router Server Component 우선. 상태/이벤트가 필요한 곳만 `use client`
+  (예: `LikeButton`, `CommentForm`, `ViewTracker`, `ConfirmSubmitButton`)
+- 쓰기 작업은 `app/actions/*.ts` 의 server action (`'use server'`)
+  - `post.ts` 글 CRUD + 첨부 업로드/정리
+  - `comment.ts` 댓글 작성/삭제
+  - `like.ts` 좋아요 토글
+  - `view.ts` 조회수 RPC 호출
+- Supabase 접근은 `app/lib/supabase/` 로 모은다
+  - 공개 읽기: `createPublicClient()` (anon publishable key)
+  - 로그인/쓰기: `createClerkSupabaseClient()` (Clerk 토큰을 accessToken 으로 주입)
+  - 관리자/작성자 확인: `app/lib/supabase/viewer.ts`
+- 목록/상세 쿼리는 `app/lib/supabase/posts.ts` 에 둔다
+- 스타일은 Tailwind 유틸리티 클래스. 공통 값/검증은 `app/lib/board.ts`
+
+### 보안 규칙 (중요)
+
+- `.env.local` 은 커밋 금지. 필요한 변수는 `.env.example` 로 안내
+- service role key(`SUPABASE_SECRET_KEY`)를 브라우저/컴포넌트 코드에 넣지 않는다
+- RLS 를 우회하는 service role CRUD 를 기본 구현으로 쓰지 않는다
+- 수정/삭제는 서버 액션에서 한 번 더 확인하고, 최종 방어는 RLS
+### Supabase 규칙
+
+- **GRANT 가 먼저**, 그 다음 RLS. `permission denied for table` 은 대부분 GRANT 누락
+- Clerk 사용자의 식별자는 `auth.uid()` 가 아니라 `auth.jwt() ->> 'sub'`
+- 공지 작성/수정, 타인 글 관리자 수정은 `board_is_admin()` (SECURITY DEFINER) 로 판별
+- `board_admins` 테이블은 anon/authenticated 에게 SELECT 권한을 주지 않는다
+- 버킷 `board-files` 는 Public, 업로드 경로는 `<clerk_sub>/<post_id>/<file>`
+- 글 삭제 시 `board_attachments` 행과 Storage 객체를 함께 정리한다
+- 조회수는 렌더링 중 UPDATE 대신 `board_increment_view(uuid)` RPC 사용
+
+### Next.js 16 규칙
+
+- 미들웨어는 `middleware.ts` 가 아니라 `proxy.ts`
+- `cacheComponents` 가 켜져 있으므로 `cookies()`/`auth()`/`searchParams` 를 쓰는 페이지는
+  `export const instant = false` 를 두거나 `<Suspense>` 로 감싼다
+  (공통 헤더가 Clerk 인증 상태를 읽어서 루트 레이아웃에도 `instant = false` 가 필요하다)
+- `params` / `searchParams` 는 Promise 이므로 `await` 한다 (`PageProps<"...">` 사용)
+- Server Action 본문 제한은 1MB 기본. 첨부 업로드를 위해
+  `experimental.serverActions.bodySizeLimit` / `experimental.proxyClientMaxBodySize` 를 20mb 로 올려 두었다
+- 원격 이미지는 `images.remotePatterns` 에 Supabase 호스트(`.supabase.co`)와 Clerk(`img.clerk.com`)를 등록
+- Next API/규칙은 추측하지 말고 `node_modules/next/dist/docs/` 에서 먼저 확인한다
+
