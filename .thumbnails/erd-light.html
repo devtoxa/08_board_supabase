@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>ERD — light</title>
+<style>
+  @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: block; }
+  @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
+  @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-ExtraBold.woff2") format("woff2"); font-weight: 800; font-display: block; }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 3000px; height: 1800px; background: #fff; overflow: hidden; }
+  body { font-family: "Pretendard", "Malgun Gothic", sans-serif; color: #0f172a; }
+
+  .stage {
+    position: relative;
+    width: 1000px; height: 600px;
+    transform: scale(3); transform-origin: top left;
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  .bg-grid {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(15, 23, 42, .085) 1px, transparent 1px);
+    background-size: 16px 16px;
+    opacity: .5;
+  }
+  .glow {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(360px 240px at 50% 98%, rgba(37, 99, 235, .06), transparent 70%),
+      radial-gradient(300px 220px at 100% 0%, rgba(5, 150, 105, .05), transparent 70%);
+  }
+
+  svg#links { position: absolute; inset: 0; width: 1000px; height: 600px; z-index: 1; }
+  .link { fill: none; stroke: #94a3b8; stroke-width: 1.4; }
+  .node-dot { fill: #94a3b8; }
+  .node-dot-ring { fill: #fff; stroke: #94a3b8; stroke-width: 1.4; }
+
+  .card {
+    position: absolute; z-index: 2;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 6px 16px -12px rgba(15, 23, 42, .45);
+    overflow: hidden;
+  }
+
+  .hd {
+    height: 40px;
+    display: flex; align-items: center; gap: 7px;
+    padding: 0 12px;
+    background: #f8fafc;
+    border-bottom: 1px solid #eef2f7;
+  }
+  .hd .dot { width: 7px; height: 7px; border-radius: 2px; background: var(--c); flex: none; }
+  .hd .name {
+    font-size: 13.5px; font-weight: 700; letter-spacing: -.02em;
+    font-family: "Cascadia Code", Consolas, ui-monospace, monospace;
+    color: #0f172a;
+  }
+  .hd .ko { font-size: 9.5px; font-weight: 600; color: #94a3b8; margin-left: auto; }
+
+  .rows { padding: 5px 0; }
+  .row {
+    height: 26px;
+    display: flex; align-items: center;
+    padding: 0 12px;
+    font-family: "Cascadia Code", Consolas, ui-monospace, monospace;
+  }
+  .row .col {
+    flex: 1; min-width: 0;
+    font-size: 11.6px; color: #334155; letter-spacing: -.01em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .row.pk .col { color: #1e293b; font-weight: 700; }
+  .row .keys { display: flex; gap: 3px; margin-right: 6px; flex: none; }
+  .row .type { width: 66px; text-align: right; font-size: 9.6px; color: #94a3b8; flex: none; }
+
+  .chip {
+    font-size: 7.6px; font-weight: 700; letter-spacing: .05em;
+    padding: 1.5px 3.5px; border-radius: 3px; flex: none;
+    font-family: "Pretendard", sans-serif; font-style: normal;
+  }
+  .chip.pk { color: #1d4ed8; background: #eff6ff; border: 1px solid #dbeafe; }
+  .chip.fk { color: #b45309; background: #fffbeb; border: 1px solid #fde68a; }
+
+  .legend {
+    position: absolute; left: 40px; top: 480px; width: 250px;
+    border: 1px dashed #dbe3ee; border-radius: 9px;
+    background: rgba(248, 250, 252, .75);
+    padding: 9px 11px 10px;
+    z-index: 2;
+  }
+  .legend .cap {
+    font-size: 7.6px; font-weight: 800; letter-spacing: .16em;
+    color: #94a3b8; text-transform: uppercase; margin-bottom: 5px;
+  }
+  .legend .item { display: flex; align-items: center; gap: 7px; font-size: 10px; color: #475569; margin-top: 4px; }
+  .legend .line { width: 26px; height: 0; border-top: 1.4px solid #94a3b8; position: relative; }
+  .legend .line::before { content: ""; position: absolute; left: -1px; top: -2.6px; width: 4px; height: 4px; border-radius: 50%; background: #94a3b8; }
+  .legend .line::after { content: ""; position: absolute; right: -1px; top: -2.6px; width: 4px; height: 4px; border-radius: 50%; background: #fff; border: 1.2px solid #94a3b8; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="bg-grid"></div>
+  <div class="glow"></div>
+  <svg id="links" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <!-- board_posts -->
+  <div class="card" data-t="posts" style="left:350px; top:120px; width:300px; --c:#2563eb;">
+    <div class="hd"><span class="dot"></span><span class="name">board_posts</span><span class="ko">게시글</span></div>
+    <div class="rows">
+      <div class="row pk" data-c="id"><span class="col">id</span><span class="keys"><i class="chip pk">PK</i></span><span class="type">uuid</span></div>
+      <div class="row" data-c="category"><span class="col">category</span><span class="type">text</span></div>
+      <div class="row" data-c="title"><span class="col">title</span><span class="type">text</span></div>
+      <div class="row" data-c="content"><span class="col">content</span><span class="type">text</span></div>
+      <div class="row" data-c="author_id"><span class="col">author_id</span><span class="type">text</span></div>
+      <div class="row" data-c="author_name"><span class="col">author_name</span><span class="type">text</span></div>
+      <div class="row" data-c="author_image_url"><span class="col">author_image_url</span><span class="type">text</span></div>
+      <div class="row" data-c="cover_image_url"><span class="col">cover_image_url</span><span class="type">text</span></div>
+      <div class="row" data-c="view_count"><span class="col">view_count</span><span class="type">int4</span></div>
+      <div class="row" data-c="created_at"><span class="col">created_at</span><span class="type">timestamptz</span></div>
+      <div class="row" data-c="updated_at"><span class="col">updated_at</span><span class="type">timestamptz</span></div>
+    </div>
+  </div>
+
+  <!-- board_comments -->
+  <div class="card" data-t="comments" style="left:700px; top:40px; width:270px; --c:#7c3aed;">
+    <div class="hd"><span class="dot"></span><span class="name">board_comments</span><span class="ko">댓글</span></div>
+    <div class="rows">
+      <div class="row pk" data-c="id"><span class="col">id</span><span class="keys"><i class="chip pk">PK</i></span><span class="type">uuid</span></div>
+      <div class="row" data-c="post_id"><span class="col">post_id</span><span class="keys"><i class="chip fk">FK</i></span><span class="type">uuid</span></div>
+      <div class="row" data-c="author_id"><span class="col">author_id</span><span class="type">text</span></div>
+      <div class="row" data-c="author_name"><span class="col">author_name</span><span class="type">text</span></div>
+      <div class="row" data-c="author_image_url"><span class="col">author_image_url</span><span class="type">text</span></div>
+      <div class="row" data-c="content"><span class="col">content</span><span class="type">text</span></div>
+      <div class="row" data-c="created_at"><span class="col">created_at</span><span class="type">timestamptz</span></div>
+    </div>
+  </div>
+
+  <!-- board_attachments -->
+  <div class="card" data-t="attachments" style="left:700px; top:300px; width:270px; --c:#059669;">
+    <div class="hd"><span class="dot"></span><span class="name">board_attachments</span><span class="ko">첨부</span></div>
+    <div class="rows">
+      <div class="row pk" data-c="id"><span class="col">id</span><span class="keys"><i class="chip pk">PK</i></span><span class="type">uuid</span></div>
+      <div class="row" data-c="post_id"><span class="col">post_id</span><span class="keys"><i class="chip fk">FK</i></span><span class="type">uuid</span></div>
+      <div class="row" data-c="file_name"><span class="col">file_name</span><span class="type">text</span></div>
+      <div class="row" data-c="file_path"><span class="col">file_path</span><span class="type">text</span></div>
+      <div class="row" data-c="public_url"><span class="col">public_url</span><span class="type">text</span></div>
+      <div class="row" data-c="mime_type"><span class="col">mime_type</span><span class="type">text</span></div>
+      <div class="row" data-c="size_bytes"><span class="col">size_bytes</span><span class="type">int8</span></div>
+      <div class="row" data-c="created_at"><span class="col">created_at</span><span class="type">timestamptz</span></div>
+    </div>
+  </div>
+
+  <!-- board_likes -->
+  <div class="card" data-t="likes" style="left:40px; top:170px; width:250px; --c:#e11d48;">
+    <div class="hd"><span class="dot"></span><span class="name">board_likes</span><span class="ko">좋아요</span></div>
+    <div class="rows">
+      <div class="row pk" data-c="post_id"><span class="col">post_id</span><span class="keys"><i class="chip pk">PK</i><i class="chip fk">FK</i></span><span class="type">uuid</span></div>
+      <div class="row pk" data-c="user_id"><span class="col">user_id</span><span class="keys"><i class="chip pk">PK</i></span><span class="type">text</span></div>
+      <div class="row" data-c="created_at"><span class="col">created_at</span><span class="type">timestamptz</span></div>
+    </div>
+  </div>
+
+  <!-- board_admins -->
+  <div class="card" data-t="admins" style="left:40px; top:350px; width:250px; --c:#0891b2;">
+    <div class="hd"><span class="dot"></span><span class="name">board_admins</span><span class="ko">관리자</span></div>
+    <div class="rows">
+      <div class="row pk" data-c="user_id"><span class="col">user_id</span><span class="keys"><i class="chip pk">PK</i></span><span class="type">text</span></div>
+      <div class="row" data-c="created_at"><span class="col">created_at</span><span class="type">timestamptz</span></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="cap">Legend</div>
+    <div class="item"><i class="chip pk">PK</i> 기본키</div>
+    <div class="item"><i class="chip fk">FK</i> 외래키 · on delete cascade</div>
+    <div class="item"><span class="line"></span> 1 : N 관계</div>
+  </div>
+</div>
+
+<script>
+  const svg = document.getElementById("links");
+  const NS = "http://www.w3.org/2000/svg";
+
+  function card(id) { return document.querySelector(`[data-t="${id}"]`); }
+  function rowY(cardId, col) {
+    const c = card(cardId);
+    const r = c.querySelector(`[data-c="${col}"]`);
+    return c.offsetTop + r.offsetTop + r.offsetHeight / 2;
+  }
+
+  const edges = [
+    { from: "comments", col: "post_id", lane: 675, targetSide: "right" },
+    { from: "attachments", col: "post_id", lane: 675, targetSide: "right" },
+    { from: "likes", col: "post_id", lane: 320, targetSide: "left" },
+  ];
+
+  function rounded(points, radius) {
+    let d = `M ${points[0].x} ${points[0].y}`;
+    for (let i = 1; i < points.length - 1; i++) {
+      const p = points[i], prev = points[i - 1], next = points[i + 1];
+      const v1 = { x: p.x - prev.x, y: p.y - prev.y };
+      const v2 = { x: next.x - p.x, y: next.y - p.y };
+      const l1 = Math.hypot(v1.x, v1.y) || 1;
+      const l2 = Math.hypot(v2.x, v2.y) || 1;
+      const r1 = Math.min(radius, l1 / 2), r2 = Math.min(radius, l2 / 2);
+      const a = { x: p.x - (v1.x / l1) * r1, y: p.y - (v1.y / l1) * r1 };
+      const b = { x: p.x + (v2.x / l2) * r2, y: p.y + (v2.y / l2) * r2 };
+      d += ` L ${a.x} ${a.y} Q ${p.x} ${p.y} ${b.x} ${b.y}`;
+    }
+    const last = points[points.length - 1];
+    d += ` L ${last.x} ${last.y}`;
+    return d;
+  }
+
+  const postsIdY = rowY("posts", "id");
+  const postsCard = card("posts");
+
+  for (const e of edges) {
+    const c = card(e.from);
+    const y1 = rowY(e.from, e.col);
+    const x1 = c.offsetLeft + c.offsetWidth;
+    const x2 = e.targetSide === "right"
+      ? postsCard.offsetLeft + postsCard.offsetWidth
+      : postsCard.offsetLeft;
+    const pts = [
+      { x: x1, y: y1 },
+      { x: e.lane, y: y1 },
+      { x: e.lane, y: postsIdY },
+      { x: x2, y: postsIdY },
+    ];
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", rounded(pts, 7));
+    path.setAttribute("class", "link");
+    svg.appendChild(path);
+
+    for (const [p, ring] of [[pts[0], false], [pts[pts.length - 1], true]]) {
+      const dot = document.createElementNS(NS, "circle");
+      dot.setAttribute("cx", p.x);
+      dot.setAttribute("cy", p.y);
+      dot.setAttribute("r", ring ? 2.6 : 2.4);
+      dot.setAttribute("class", ring ? "node-dot-ring" : "node-dot");
+      svg.appendChild(dot);
+    }
+  }
+</script>
+</body>
+</html>

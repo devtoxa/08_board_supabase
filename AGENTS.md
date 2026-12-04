@@ -67,7 +67,18 @@ npm run build
   - 로그인/쓰기: `createClerkSupabaseClient()` (Clerk 토큰을 accessToken 으로 주입)
   - 관리자/작성자 확인: `app/lib/supabase/viewer.ts`
 - 목록/상세 쿼리는 `app/lib/supabase/posts.ts` 에 둔다
+- 목록 페이지 크기는 `app/lib/board.ts` 의 `PAGE_SIZE`(현재 5) 하나만 고친다.
+  `posts.ts` 의 `.range()` 와 `app/board/page.tsx` 의 총 페이지 계산이 같은 값을 쓴다
 - 스타일은 Tailwind 유틸리티 클래스. 공통 값/검증은 `app/lib/board.ts`
+
+### 문서 규칙 (docs)
+
+- 소개 PDF(`docs/08_board_supabase-intro.pdf`)는 `docs/intro.html` 을 Chrome headless 로 인쇄해 만든다.
+  PDF 를 직접 편집하지 말고 HTML 을 고친 뒤 다시 인쇄한다 (A4 7페이지 고정)
+  `chrome --headless=new --no-pdf-header-footer --print-to-pdf=docs/08_board_supabase-intro.pdf docs/intro.html`
+- 생성 전에 각 `.page` 내용이 297mm 를 넘지 않는지 확인한다. 넘치면 PDF 페이지가 밀리거나 잘린다
+- 데이터 모델 페이지는 표 대신 ERD 이미지 `docs/screenshots/sql.png`(라이트 테마, 3000×1800)를 쓴다.
+  스키마가 바뀌면 `supabase/schema.sql` 을 기준으로 ERD 를 다시 만들어 교체하고 PDF 를 재생성한다
 
 ### 보안 규칙 (중요)
 

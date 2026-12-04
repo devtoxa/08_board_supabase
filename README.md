@@ -17,7 +17,7 @@ Clerk로 로그인하고 Supabase(Postgres + Storage)에 글·댓글·첨부파�
 - Clerk 로그인 / 로그아웃 (모달 로그인, `UserButton`)
 - 글 작성 / 목록 / 상세 / 수정 / 삭제 (본인 글만, 공지는 관리자만)
 - 카테고리: 자유 · 질문 · 정보 · 공지
-- 목록: 카테고리 탭, 제목+내용 검색, 페이지네이션(15개), 공지 상단 고정
+- 목록: 카테고리 탭, 제목+내용 검색, 페이지네이션(페이지당 5개), 공지 상단 고정
 - 첨부파일: 이미지 · PDF · TXT · ZIP, 파일당 5MB, 최대 3개
 - 조회수(세션당 1회), 좋아요 토글, 댓글 작성/삭제
 - RLS로 본인 글/댓글만 수정·삭제 (UI + 서버 액션 + RLS 3중 방어)
@@ -50,6 +50,18 @@ Clerk로 로그인하고 Supabase(Postgres + Storage)에 글·댓글·첨부파�
 - Vercel 환경변수: Production / Preview 에 `.env.local` 과 동일한 8개 값 등록
 - `master` 브랜치에 push하면 자동으로 Production 배포됩니다.
 - GitHub: <https://github.com/devtoxa/08_board_supabase>
+
+## 문서
+
+| 파일 | 내용 |
+| --- | --- |
+| `docs/08_board_supabase-intro.pdf` | 프로젝트 소개 PDF (A4 7페이지) |
+| `docs/intro.html` | PDF 원본 HTML (인쇄용 A4 레이아웃, 데이터 모델 페이지는 ERD 이미지) |
+| `docs/screenshots/sql.png` | ERD — 테이블 5개와 1:N 관계 (라이트 테마, 3000×1800) |
+| `docs/screenshots/*.jpeg` | 게시판 목록 · 상세 · 글쓰기 화면 캡처 |
+
+PDF는 `docs/intro.html`을 Chrome headless로 인쇄해 만든다. ERD는 `supabase/schema.sql`을 기준으로
+다시 그려 `docs/screenshots/sql.png`를 교체한 뒤 PDF를 재생성한다.
 
 ## 시작하기
 

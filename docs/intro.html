@@ -214,6 +214,11 @@
   td:first-child { color: var(--ink); font-weight: 600; }
 
   /* ---------- data model ---------- */
+  .erd { margin: 0 auto 1mm; max-width: 170mm; }
+  .erd img {
+    display: block; width: 100%; background: #fff;
+    border: 1px solid var(--line); border-radius: 2.6mm;
+  }
   .tables { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
   .tcard { border: 1px solid var(--line); border-radius: 2.4mm; overflow: hidden; }
   .tcard .thead {
@@ -355,7 +360,7 @@
     </div>
     <div class="feature">
       <div class="feature-head"><span class="ico">03</span><h4>검색과 페이지네이션</h4></div>
-      <p>제목·내용 통합 검색, 카테고리 필터, 페이지당 15개 목록. URL 쿼리로 상태가 유지됩니다.</p>
+      <p>제목·내용 통합 검색, 카테고리 필터, 페이지당 5개 목록. URL 쿼리로 상태가 유지됩니다.</p>
     </div>
     <div class="feature">
       <div class="feature-head"><span class="ico">04</span><h4>이미지 · 파일 첨부</h4></div>
@@ -542,75 +547,20 @@ npm run dev</pre>
   </header>
 
   <h2>데이터 모델</h2>
-  <p class="lead" style="margin-bottom:4mm;">
+  <p class="lead" style="margin-bottom:2.5mm;">
     게시글을 중심으로 댓글·좋아요·첨부가 <span class="mono">on delete cascade</span>로 연결됩니다.
     작성자는 Clerk의 <span class="mono">user_xxx</span> ID를 텍스트로 저장합니다.
   </p>
 
-  <div class="tables">
-    <div class="tcard">
-      <div class="thead">board_posts <span>게시글</span></div>
-      <ul>
-        <li><span><b>id</b> uuid</span><span class="tag">PK</span></li>
-        <li><span>category · title · content</span></li>
-        <li><span>author_id · author_name</span></li>
-        <li><span>cover_image_url · view_count</span></li>
-        <li><span>created_at · updated_at</span></li>
-      </ul>
-    </div>
-
-    <div class="tcard">
-      <div class="thead">board_comments <span>댓글</span></div>
-      <ul>
-        <li><span><b>id</b> uuid</span><span class="tag">PK</span></li>
-        <li><span><b>post_id</b> uuid</span><span class="tag fk">FK</span></li>
-        <li><span>author_id · author_name</span></li>
-        <li><span>content · created_at</span></li>
-      </ul>
-    </div>
-
-    <div class="tcard">
-      <div class="thead">board_likes <span>좋아요</span></div>
-      <ul>
-        <li><span><b>post_id</b> uuid</span><span class="tag">PK</span></li>
-        <li><span><b>user_id</b> text</span><span class="tag">PK</span></li>
-        <li><span>created_at</span></li>
-        <li><span>중복 좋아요 방지</span></li>
-      </ul>
-    </div>
-
-    <div class="tcard">
-      <div class="thead">board_attachments <span>첨부</span></div>
-      <ul>
-        <li><span><b>id</b> uuid</span><span class="tag">PK</span></li>
-        <li><span><b>post_id</b> uuid</span><span class="tag fk">FK</span></li>
-        <li><span>file_name · file_path</span></li>
-        <li><span>public_url · mime_type · size</span></li>
-      </ul>
-    </div>
-
-    <div class="tcard">
-      <div class="thead">board_admins <span>관리자</span></div>
-      <ul>
-        <li><span><b>user_id</b> text</span><span class="tag">PK</span></li>
-        <li><span>created_at</span></li>
-        <li><span>RLS 정책은 함수로만 확인</span></li>
-        <li><span>직접 SELECT 권한 없음</span></li>
-      </ul>
-    </div>
-
-    <div class="tcard">
-      <div class="thead">관계 · 규칙 <span>RULES</span></div>
-      <ul>
-        <li><span>posts 1 : N comments</span></li>
-        <li><span>posts 1 : N likes</span></li>
-        <li><span>posts 1 : N attachments</span></li>
-        <li><span>글 삭제 → 자식 행 cascade</span></li>
-      </ul>
-    </div>
-  </div>
+  <figure class="erd">
+    <img src="screenshots/sql.png" alt="ERD — board_posts 중심 테이블 관계">
+    <figcaption class="screen-cap"><span><b>ERD</b> — Postgres 테이블 5개와 1:N 관계</span><span>supabase/schema.sql</span></figcaption>
+  </figure>
 
   <div class="rel">
+    <b>관계 · 규칙</b> — posts 1 : N comments · likes · attachments. 글을 삭제하면 자식 행이
+    <span class="mono">on delete cascade</span>로 함께 지워지고, Storage 객체도 서버 액션에서 정리합니다.
+    <br>
     <b>조회 최적화</b> — 목록은 PostgREST의 <span class="mono">board_likes(count)</span>,
     <span class="mono">board_comments(count)</span> 임베드를 사용해 N+1 없이 좋아요·댓글 수를 함께 가져옵니다.
     조회수는 렌더링 중 UPDATE 대신 <span class="mono">board_increment_view(uuid)</span> RPC로 처리합니다.

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>thumbnail</title>
+<style>
+  @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: block; }
+  @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
+  @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-ExtraBold.woff2") format("woff2"); font-weight: 800; font-display: block; }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 1200px; overflow: hidden; }
+  body {
+    font-family: "Pretendard", "Malgun Gothic", sans-serif;
+    background: #070A11;
+    color: #F4F7FB;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .canvas {
+    position: relative;
+    width: 1200px; height: 1200px;
+    padding: 70px 84px 62px;
+    display: flex; flex-direction: column;
+    background:
+      radial-gradient(780px 540px at 6% -8%, rgba(34, 211, 238, .26), transparent 62%),
+      radial-gradient(780px 640px at 106% 0%, rgba(139, 92, 246, .30), transparent 62%),
+      radial-gradient(920px 560px at 50% 120%, rgba(34, 211, 238, .10), transparent 66%),
+      linear-gradient(168deg, #0A0F1A 0%, #070A11 55%, #05070C 100%);
+    overflow: hidden;
+  }
+
+  .grid {
+    position: absolute; inset: -1px;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 72px 72px;
+    -webkit-mask-image: radial-gradient(760px 700px at 46% 34%, #000 18%, transparent 80%);
+            mask-image: radial-gradient(760px 700px at 46% 34%, #000 18%, transparent 80%);
+  }
+
+  .blob { position: absolute; border-radius: 50%; filter: blur(100px); }
+  .blob.a { width: 430px; height: 430px; left: -130px; top: 170px; background: #0EA5E9; opacity: .28; }
+  .blob.b { width: 500px; height: 500px; right: -170px; top: -110px; background: #7C3AED; opacity: .34; }
+
+  .top {
+    position: relative; z-index: 3;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 25px; color: #93A0B5; font-weight: 600;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; color: #EAF1FA; letter-spacing: .26em; font-weight: 800; font-size: 27px; }
+  .brand .dot {
+    width: 15px; height: 15px; border-radius: 50%;
+    background: #22D3EE; box-shadow: 0 0 0 6px rgba(34,211,238,.13), 0 0 26px rgba(34,211,238,.9);
+  }
+  .mono { font-family: "Cascadia Code", "Consolas", ui-monospace, monospace; letter-spacing: .10em; font-size: 23px; }
+
+  .main { position: relative; z-index: 3; margin-top: 66px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 12px 25px; border-radius: 999px;
+    border: 1px solid rgba(34, 211, 238, .38);
+    background: rgba(34, 211, 238, .10);
+    color: #7DE7F8; font-size: 25px; font-weight: 700; letter-spacing: .05em;
+  }
+  .pill .spark { width: 10px; height: 10px; border-radius: 2px; background: #22D3EE; transform: rotate(45deg); }
+
+  h1 {
+    margin-top: 28px;
+    font-size: 130px; line-height: 1.14; letter-spacing: -.05em; font-weight: 800;
+  }
+  h1 .line1 { color: #FFFFFF; }
+  h1 .line2 {
+    background: linear-gradient(96deg, #67E8F9 0%, #38BDF8 40%, #A78BFA 84%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  .tech { display: flex; gap: 13px; margin-top: 30px; }
+  .chip {
+    display: flex; align-items: center; gap: 11px;
+    padding: 14px 23px; border-radius: 14px;
+    background: rgba(255,255,255,.045);
+    border: 1px solid rgba(255,255,255,.13);
+    font-size: 26px; font-weight: 700; color: #DDE5F2;
+    font-family: "Cascadia Code", "Consolas", ui-monospace, monospace;
+    letter-spacing: -.01em;
+  }
+  .chip i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .c1 i { background: #E5E7EB; }
+  .c2 i { background: #6C47FF; }
+  .c3 i { background: #3ECF8E; }
+
+  .window {
+    position: relative; z-index: 3;
+    margin-top: auto;
+    border-radius: 22px;
+    background: linear-gradient(180deg, rgba(19,25,38,.97), rgba(11,15,24,.97));
+    border: 1px solid rgba(255,255,255,.12);
+    box-shadow: 0 40px 90px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06);
+    overflow: hidden;
+  }
+  .bar {
+    height: 56px; display: flex; align-items: center; gap: 10px;
+    padding: 0 24px;
+    background: rgba(255,255,255,.035);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .bar b { width: 13px; height: 13px; border-radius: 50%; background: #3A4256; }
+  .bar b:first-child { background: #F87171; opacity: .82; }
+  .bar b:nth-child(2) { background: #FBBF24; opacity: .82; }
+  .bar b:nth-child(3) { background: #34D399; opacity: .82; }
+  .url {
+    margin-left: 18px; flex: 1; height: 30px; border-radius: 8px;
+    background: rgba(255,255,255,.06);
+    display: flex; align-items: center; padding: 0 14px;
+    font-family: "Cascadia Code", "Consolas", ui-monospace, monospace;
+    font-size: 18px; color: #9AA6BC; letter-spacing: .02em;
+  }
+
+  .board { padding: 22px 28px 24px; }
+  .boardhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .boardtitle { font-size: 24px; font-weight: 800; color: #EAF0FA; letter-spacing: -.02em; }
+  .writebtn {
+    padding: 9px 20px; border-radius: 9px; font-size: 19px; font-weight: 800; color: #04121B;
+    background: linear-gradient(100deg, #67E8F9, #38BDF8);
+  }
+  .row { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 11px; font-size: 21px; color: #C6D0E0; }
+  .row + .row { border-top: 1px solid rgba(255,255,255,.055); }
+  .row.head { font-size: 17px; color: #7A879D; border: 0; padding-bottom: 4px; padding-top: 2px; }
+  .tag { font-size: 15px; font-weight: 800; padding: 4px 11px; border-radius: 6px; background: rgba(34,211,238,.14); color: #7DE7F8; flex: none; }
+  .tag.v { background: rgba(167,139,250,.16); color: #C4B5FD; }
+  .row .t { flex: 1; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .n { color: #6F7C93; font-size: 18px; width: 62px; text-align: right; }
+  .row .n:last-child { width: 74px; }
+  .heart { color: #FB7185; font-size: 18px; font-weight: 700; }
+
+  .footer {
+    position: relative; z-index: 3;
+    margin-top: 22px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 22px; color: #7E8CA3; letter-spacing: .02em;
+  }
+  .footer .k { color: #BCCADC; font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="grid"></div>
+    <div class="blob a"></div>
+    <div class="blob b"></div>
+
+    <div class="top">
+      <div class="brand"><span class="dot"></span>DEVLOG</div>
+      <div class="mono">blog.naver.com/dev_toxa</div>
+    </div>
+
+    <div class="main">
+      <div class="pill"><span class="spark"></span>OPENCODE 실전 기록</div>
+      <h1>
+        <div class="line1">AI로 만든</div>
+        <div class="line2">게시판</div>
+      </h1>
+      <div class="tech">
+        <div class="chip c1"><i></i>Next.js 16</div>
+        <div class="chip c2"><i></i>Clerk</div>
+        <div class="chip c3"><i></i>Supabase</div>
+      </div>
+    </div>
+
+    <div class="window">
+      <div class="bar">
+        <b></b><b></b><b></b>
+        <div class="url">08boardsupabase.vercel.app</div>
+      </div>
+      <div class="board">
+        <div class="boardhead">
+          <div class="boardtitle">게시판</div>
+          <div class="writebtn">글쓰기</div>
+        </div>
+        <div class="row head"><div style="width:56px">구분</div><div class="t">제목</div><div class="n">조회</div><div class="n">♥</div></div>
+        <div class="row"><div class="tag">공지</div><div class="t">게시판 이용 안내</div><div class="n">12</div><div class="n"><span class="heart">♥ 1</span></div></div>
+        <div class="row"><div class="tag">자유</div><div class="t">게시판 기능 소개</div><div class="n">34</div><div class="n"><span class="heart">♥ 5</span></div></div>
+        <div class="row"><div class="tag v">정보</div><div class="t">Clerk 로그인 · Supabase RLS 적용기</div><div class="n">21</div><div class="n"><span class="heart">♥ 3</span></div></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>CRUD · 좋아요 · 댓글 · 카테고리 · 페이징</div>
+      <div class="k">로그인 → 글쓰기 → 끝</div>
+    </div>
+  </div>
+</body>
+</html>

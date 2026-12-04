@@ -7,7 +7,8 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number]["value"];
 
-export const PAGE_SIZE = 15;
+// 목록 한 페이지에 보여줄 게시글 수 (공지 고정 영역은 별도)
+export const PAGE_SIZE = 5;
 export const MAX_ATTACHMENTS = 3;
 export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 export const BUCKET_NAME = "board-files";
