@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>08 Board Supabase — 프로젝트 소개</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --soft: #f8fafc;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --rose: #e11d48;
+    --emerald: #059669;
+  }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif;
+    color: var(--ink);
+    background: #cbd5e1;
+    font-size: 9.6pt;
+    line-height: 1.62;
+    word-break: keep-all;
+  }
+  .page {
+    position: relative;
+    width: 210mm;
+    min-height: 297mm;
+    padding: 15mm 16mm 14mm;
+    background: #fff;
+    margin: 0 auto 8mm;
+    overflow: hidden;
+    page-break-after: always;
+  }
+  .page:last-child { page-break-after: auto; }
+  @media screen { .page { box-shadow: 0 12px 36px rgba(15, 23, 42, .18); } }
+  @media print {
+    body { background: #fff; }
+    .page { margin: 0; box-shadow: none; }
+  }
+  @page { size: A4; margin: 0; }
+
+  /* ---------- shared ---------- */
+  .kicker {
+    font-size: 7.3pt; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--blue);
+  }
+  .page-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 3mm; border-bottom: 1px solid var(--line); margin-bottom: 7mm;
+  }
+  .page-head .pnum { font-size: 7.5pt; color: #94a3b8; letter-spacing: .08em; }
+  h2 { font-size: 21pt; line-height: 1.2; letter-spacing: -.03em; margin-bottom: 3mm; }
+  h3 { font-size: 11pt; letter-spacing: -.01em; margin: 7mm 0 3mm; }
+  h4 { font-size: 9.4pt; letter-spacing: -.01em; }
+  p { color: #334155; }
+  .lead { font-size: 10.2pt; color: #475569; line-height: 1.75; }
+  .lead strong { color: var(--ink); }
+  .muted { color: var(--muted); }
+  .page-foot {
+    position: absolute; left: 16mm; right: 16mm; bottom: 7mm;
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 2.2mm; border-top: 1px solid var(--line);
+    font-size: 7pt; color: #94a3b8; letter-spacing: .04em;
+  }
+  .accent { color: var(--blue); }
+
+  /* ---------- cover ---------- */
+  .cover {
+    background:
+      radial-gradient(circle at 84% 4%, rgba(37, 99, 235, .42), transparent 42%),
+      radial-gradient(circle at 8% 96%, rgba(14, 165, 233, .18), transparent 38%),
+      linear-gradient(155deg, #0b1220 0%, #0f172a 55%, #111d35 100%);
+    color: #fff;
+    display: flex; flex-direction: column;
+    padding: 15mm 16mm;
+  }
+  .cover::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, .055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, .055) 1px, transparent 1px);
+    background-size: 9mm 9mm;
+  }
+  .cover > * { position: relative; z-index: 1; }
+  .cover-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .brand { display: flex; align-items: center; gap: 2.5mm; font-size: 9pt; font-weight: 800; letter-spacing: .12em; }
+  .brand .mark {
+    width: 8mm; height: 8mm; border-radius: 2mm; background: #fff; color: #0f172a;
+    display: grid; place-items: center; font-size: 10pt; font-weight: 900; letter-spacing: 0;
+  }
+  .cover-meta { text-align: right; font-size: 7pt; color: #94a3b8; line-height: 1.8; letter-spacing: .12em; }
+  .cover-main { margin-top: 17mm; }
+  .cover .eyebrow { font-size: 7.5pt; font-weight: 700; letter-spacing: .18em; color: #93c5fd; margin-bottom: 4mm; }
+  .cover h1 {
+    font-size: 43pt; line-height: 1.04; letter-spacing: -.055em; font-weight: 800;
+    margin-bottom: 5mm;
+  }
+  .cover h1 span { color: #93c5fd; }
+  .cover-sub { font-size: 13pt; font-weight: 600; color: #e2e8f0; letter-spacing: -.02em; margin-bottom: 3.5mm; }
+  .cover-desc { max-width: 150mm; font-size: 9.2pt; line-height: 1.8; color: #94a3b8; }
+  .pills { display: flex; flex-wrap: wrap; gap: 1.8mm; margin-top: 6mm; }
+  .pill {
+    font-size: 6.8pt; font-weight: 700; letter-spacing: .04em; color: #cbd5e1;
+    border: 1px solid rgba(203, 213, 225, .25); border-radius: 10mm;
+    padding: 1.2mm 3mm; background: rgba(148, 163, 184, .08);
+  }
+  .cover-shot { margin-top: auto; padding-top: 10mm; }
+  .cover .browser { border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 18mm 40mm rgba(0, 0, 0, .5); }
+  .cover-foot {
+    display: flex; justify-content: space-between; gap: 4mm;
+    margin-top: 6mm; font-size: 6.8pt; color: #94a3b8; letter-spacing: .03em;
+  }
+  .cover-foot b { color: #e2e8f0; font-weight: 600; }
+
+  /* ---------- browser frame ---------- */
+  .browser { border: 1px solid var(--line); border-radius: 2.4mm; overflow: hidden; background: #fff; }
+  .browser-bar {
+    height: 6.6mm; display: flex; align-items: center; gap: 1.2mm;
+    padding: 0 3mm; background: #f1f5f9; border-bottom: 1px solid #e2e8f0;
+  }
+  .dot { width: 1.5mm; height: 1.5mm; border-radius: 50%; background: #cbd5e1; }
+  .url {
+    flex: 1; margin-left: 2.5mm; padding: .4mm 2.5mm; border-radius: 4mm;
+    background: #fff; border: 1px solid #e2e8f0;
+    font-size: 6.3pt; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .browser img { display: block; width: 100%; }
+  .browser.crop img { height: 86mm; object-fit: cover; object-position: top; }
+  .browser.contain img { height: 66mm; object-fit: contain; background: #f8fafc; }
+  .cover .browser img { height: 70mm; object-fit: cover; object-position: top; }
+
+  /* ---------- overview ---------- */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; margin: 5mm 0 2mm; }
+  .stat { border: 1px solid var(--line); border-radius: 2.6mm; padding: 4mm 4.5mm; background: var(--soft); }
+  .stat .num { font-size: 19pt; font-weight: 800; letter-spacing: -.03em; color: var(--blue); line-height: 1.1; }
+  .stat .num small { font-size: 9pt; font-weight: 700; color: var(--ink); margin-left: 1mm; letter-spacing: 0; }
+  .stat p { margin-top: 1.5mm; font-size: 7.8pt; line-height: 1.55; color: var(--muted); }
+  .features { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .feature { border: 1px solid var(--line); border-radius: 2.6mm; padding: 3.6mm 4mm; }
+  .feature-head { display: flex; align-items: center; gap: 2mm; margin-bottom: 1.2mm; }
+  .ico {
+    width: 6.4mm; height: 6.4mm; border-radius: 1.9mm; flex: 0 0 auto;
+    display: grid; place-items: center; background: var(--blue-soft);
+    color: var(--blue); font-size: 7.5pt; font-weight: 800;
+  }
+  .feature p { font-size: 8.1pt; line-height: 1.55; color: var(--muted); }
+  .callout {
+    margin-top: 5mm; border-left: 3px solid var(--blue); background: #f8fbff;
+    padding: 3.5mm 4.5mm; border-radius: 0 2mm 2mm 0;
+    font-size: 8.4pt; color: #334155;
+  }
+  .callout b { color: var(--blue); }
+
+  /* project structure / journey */
+  .structure { display: grid; grid-template-columns: 1.25fr 1fr; gap: 4mm; }
+  .tree, .cmd {
+    border-radius: 2.2mm; padding: 3.2mm 3.8mm;
+    font-family: Consolas, "Courier New", monospace; font-size: 6.9pt;
+    line-height: 1.75; white-space: pre; overflow: hidden;
+  }
+  .tree { background: var(--soft); border: 1px solid var(--line); color: #334155; }
+  .tree b { color: var(--blue); font-weight: 700; }
+  .cmd { background: #0b1220; color: #e2e8f0; border: 1px solid #0b1220; }
+  .structure p { font-size: 7pt; color: var(--muted); margin-top: 1.8mm; line-height: 1.55; }
+  .journey { display: flex; align-items: center; gap: 2mm; margin-top: 4.5mm; }
+  .jstep {
+    flex: 1; text-align: center; border: 1px solid var(--line); border-radius: 2mm;
+    padding: 2.2mm 1mm; font-size: 7.5pt; background: var(--soft); color: #334155;
+  }
+  .jstep b { color: var(--blue); margin-right: 1mm; font-weight: 800; }
+  .jarrow { color: #94a3b8; font-size: 9pt; }
+
+  /* data model extras */
+  .compact { font-size: 7.5pt; }
+  .compact li { margin-bottom: 1.6mm; line-height: 1.5; }
+
+  /* ---------- screens ---------- */
+  .screen-block { margin-bottom: 4mm; }
+  .screen-cap { display: flex; justify-content: space-between; margin-top: 1.6mm; font-size: 7.4pt; color: var(--muted); }
+  .screen-cap b { color: var(--ink); font-weight: 700; }
+  .screen-bottom { display: grid; grid-template-columns: 1.3fr 1fr; gap: 5mm; align-items: start; }
+  .detail-frame img { height: 100mm; object-fit: contain; background: #f8fafc; }
+  .write-frame { height: 54mm; overflow: hidden; }
+  .write-frame img { height: 58mm; object-fit: cover; object-position: top; background: #f8fafc; }
+  .side-cap { margin-top: 1.5mm; font-size: 7.3pt; color: var(--muted); }
+  .side-cap b { color: var(--ink); }
+
+  /* ---------- architecture ---------- */
+  .flow { display: grid; grid-template-columns: 1fr 7mm 1.15fr 7mm 1fr; align-items: stretch; margin: 5mm 0 2mm; }
+  .node { border: 1px solid var(--line); border-radius: 2.6mm; padding: 4mm 4.5mm; background: #fff; }
+  .node.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .node .nlabel { font-size: 6.6pt; letter-spacing: .14em; font-weight: 700; color: var(--blue); text-transform: uppercase; margin-bottom: 1.5mm; }
+  .node.dark .nlabel { color: #93c5fd; }
+  .node h4 { font-size: 10pt; margin-bottom: 1.5mm; }
+  .node ul { list-style: none; font-size: 7.6pt; line-height: 1.7; color: var(--muted); }
+  .node.dark ul { color: #cbd5e1; }
+  .node li::before { content: "· "; color: #94a3b8; }
+  .arrow { display: grid; place-items: center; color: #94a3b8; font-size: 13pt; }
+  .stack { display: grid; gap: 3mm; }
+  .flow-note { font-size: 7.4pt; color: var(--muted); text-align: center; margin-top: 1mm; }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm 6mm; margin-top: 4mm; }
+  .step { display: flex; gap: 2.5mm; font-size: 8.2pt; color: #334155; }
+  .step .n {
+    flex: 0 0 auto; width: 5.6mm; height: 5.6mm; border-radius: 50%;
+    background: var(--ink); color: #fff; display: grid; place-items: center;
+    font-size: 7pt; font-weight: 700;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 8.1pt; }
+  th { text-align: left; font-size: 6.8pt; letter-spacing: .1em; text-transform: uppercase; color: #94a3b8; font-weight: 700; padding: 2mm 2mm; border-bottom: 1px solid var(--line); }
+  td { padding: 2.2mm 2mm; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: top; }
+  td:first-child { color: var(--ink); font-weight: 600; }
+
+  /* ---------- data model ---------- */
+  .tables { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .tcard { border: 1px solid var(--line); border-radius: 2.4mm; overflow: hidden; }
+  .tcard .thead {
+    background: var(--ink); color: #fff; padding: 2mm 3mm;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 8.2pt; font-weight: 700;
+  }
+  .tcard .thead span { font-size: 6.2pt; color: #94a3b8; font-weight: 500; letter-spacing: .04em; }
+  .tcard ul { list-style: none; padding: 1.8mm 3mm 2.2mm; }
+  .tcard li {
+    display: flex; justify-content: space-between; gap: 2mm;
+    padding: .55mm 0; font-size: 7.1pt; color: #475569; border-bottom: 1px dashed #f1f5f9;
+  }
+  .tcard li:last-child { border-bottom: 0; }
+  .tcard li b { color: var(--ink); font-weight: 600; }
+  .tag { font-size: 5.8pt; font-weight: 700; letter-spacing: .05em; color: var(--blue); background: var(--blue-soft); border-radius: 1mm; padding: .2mm 1.2mm; }
+  .tag.fk { color: #b45309; background: #fffbeb; }
+  .rel { font-size: 7.4pt; color: var(--muted); margin-top: 3mm; }
+  .rel b { color: var(--ink); }
+
+  /* ---------- security ---------- */
+  .layers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin: 4mm 0; }
+  .layer { border: 1px solid var(--line); border-radius: 2.6mm; padding: 4mm; background: var(--soft); }
+  .layer .lnum { font-size: 7pt; font-weight: 800; color: var(--blue); letter-spacing: .1em; margin-bottom: 1.5mm; }
+  .layer h4 { font-size: 9.2pt; margin-bottom: 1.5mm; }
+  .layer p { font-size: 7.7pt; color: var(--muted); line-height: 1.55; }
+  pre {
+    background: #0b1220; color: #e2e8f0; border-radius: 2.4mm;
+    padding: 4mm 4.5mm; font-size: 7pt; line-height: 1.65;
+    font-family: Consolas, "Courier New", monospace;
+    white-space: pre-wrap; word-break: break-all; margin: 3mm 0;
+  }
+  pre .k { color: #93c5fd; }
+  pre .s { color: #86efac; }
+  pre .c { color: #64748b; }
+  .sec-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 5mm; align-items: start; }
+  .bullets { list-style: none; }
+  .bullets li { position: relative; padding-left: 5mm; margin-bottom: 2mm; font-size: 8.2pt; color: #334155; line-height: 1.55; }
+  .bullets li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--emerald); font-weight: 800; }
+  .bullets b { color: var(--ink); }
+  .mono { font-family: Consolas, monospace; font-size: 7.4pt; background: #f1f5f9; padding: .4mm 1.4mm; border-radius: 1mm; color: #334155; }
+
+  /* ---------- verification ---------- */
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 6mm; }
+  .check { display: flex; gap: 2.4mm; font-size: 8.2pt; color: #334155; line-height: 1.5; }
+  .check .ck {
+    flex: 0 0 auto; width: 4.6mm; height: 4.6mm; border-radius: 50%;
+    background: #ecfdf5; color: var(--emerald); display: grid; place-items: center;
+    font-size: 7pt; font-weight: 800; margin-top: .4mm;
+  }
+  .ops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin-top: 4mm; }
+  .op { border: 1px solid var(--line); border-radius: 2.4mm; padding: 3.5mm 4mm; }
+  .op h4 { font-size: 8.6pt; margin-bottom: 1.2mm; }
+  .op p { font-size: 7.4pt; color: var(--muted); line-height: 1.55; }
+  .next { margin-top: 4mm; border: 1px solid var(--line); border-radius: 2.6mm; padding: 4mm 4.5mm; background: var(--soft); }
+  .next h4 { font-size: 9pt; margin-bottom: 2mm; }
+  .next ol { margin-left: 4mm; font-size: 7.9pt; color: #334155; line-height: 1.7; }
+  .closing {
+    margin-top: 6mm; background: var(--ink); color: #fff; border-radius: 2.8mm;
+    padding: 6mm 6.5mm; display: flex; justify-content: space-between; align-items: center; gap: 6mm;
+  }
+  .closing h3 { font-size: 13pt; margin: 0 0 1.5mm; color: #fff; }
+  .closing p { font-size: 7.8pt; color: #94a3b8; }
+  .closing .links { text-align: right; font-size: 7.2pt; color: #cbd5e1; line-height: 1.8; white-space: nowrap; }
+  .closing .links b { color: #fff; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- ============ 01 COVER ============ -->
+<section class="page cover">
+  <header class="cover-top">
+    <div class="brand"><span class="mark">B</span> 08 BOARD</div>
+    <div class="cover-meta">PROJECT INTRODUCTION<br>2026. 12. 04</div>
+  </header>
+
+  <div class="cover-main">
+    <p class="eyebrow">NEXT.JS 16 · CLERK · SUPABASE</p>
+    <h1>08 Board<br><span>Supabase</span></h1>
+    <p class="cover-sub">Clerk 로그인과 Supabase RLS로 만든 게시판</p>
+    <p class="cover-desc">
+      글과 첨부파일, 댓글, 좋아요, 공지까지. Next.js 16 App Router와 Server Actions로 구현하고,
+      Supabase Row Level Security로 본인 글만 수정·삭제되도록 설계한 풀스택 게시판입니다.
+    </p>
+    <div class="pills">
+      <span class="pill">NEXT.JS 16.5</span>
+      <span class="pill">REACT 19</span>
+      <span class="pill">CLERK 7</span>
+      <span class="pill">SUPABASE</span>
+      <span class="pill">TAILWIND 4</span>
+      <span class="pill">TYPESCRIPT</span>
+    </div>
+  </div>
+
+  <div class="cover-shot">
+    <div class="browser">
+      <div class="browser-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="url">08boardsupabase.vercel.app/board</span>
+      </div>
+      <img src="screenshots/final-board.jpeg" alt="게시판 목록 화면">
+    </div>
+    <div class="cover-foot">
+      <span>LIVE &nbsp;<b>https://08boardsupabase.vercel.app</b></span>
+      <span>GITHUB &nbsp;<b>devtoxa/08_board_supabase</b></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 OVERVIEW ============ -->
+<section class="page">
+  <header class="page-head">
+    <span class="kicker">01 / Overview</span>
+    <span class="pnum">02</span>
+  </header>
+
+  <h2>프로젝트 개요</h2>
+  <p class="lead">
+    <strong>“로그인하고, 쓰고, 함께 반응하는”</strong> 게시판을 목표로 만들었습니다.
+    인증은 Clerk, 데이터와 파일은 Supabase에 두고, 모든 쓰기 요청은 Next.js Server Action을 거칩니다.
+    화면과 서버, 데이터베이스 세 곳에서 권한을 확인해 <strong>본인 글만 수정·삭제</strong>됩니다.
+  </p>
+
+  <div class="stats">
+    <div class="stat"><div class="num">6<small>가지</small></div><p>글 · 첨부 · 댓글 · 좋아요 · 공지 · 검색</p></div>
+    <div class="stat"><div class="num">3<small>중</small></div><p>UI · Server Action · RLS 권한 방어</p></div>
+    <div class="stat"><div class="num">100<small>%</small></div><p>TypeScript · tsc/lint/build 통과</p></div>
+  </div>
+
+  <h3>핵심 기능</h3>
+  <div class="features">
+    <div class="feature">
+      <div class="feature-head"><span class="ico">01</span><h4>글 작성 · 수정 · 삭제</h4></div>
+      <p>로그인 사용자가 글을 쓰고, 작성자 본인만 수정·삭제할 수 있습니다. 삭제 시 첨부파일과 댓글도 함께 정리됩니다.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-head"><span class="ico">02</span><h4>카테고리와 공지</h4></div>
+      <p>자유 · 질문 · 정보 · 공지 4개 카테고리. 공지는 관리자만 작성할 수 있고 목록 상단에 고정됩니다.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-head"><span class="ico">03</span><h4>검색과 페이지네이션</h4></div>
+      <p>제목·내용 통합 검색, 카테고리 필터, 페이지당 15개 목록. URL 쿼리로 상태가 유지됩니다.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-head"><span class="ico">04</span><h4>이미지 · 파일 첨부</h4></div>
+      <p>이미지·PDF·TXT·ZIP을 최대 3개까지 첨부. Supabase Storage에 저장하고 본인 글에서만 삭제합니다.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-head"><span class="ico">05</span><h4>좋아요 · 댓글 · 조회수</h4></div>
+      <p>좋아요 토글, 댓글 작성·삭제, 세션당 1회 조회수 증가. 목록에서 댓글 수와 좋아요 수를 한눈에 봅니다.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-head"><span class="ico">06</span><h4>관리자 권한</h4></div>
+      <p><span class="mono">board_admins</span>에 등록된 사용자는 공지를 쓰고, 다른 사람의 글도 관리할 수 있습니다.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <b>설계 포인트</b> — 인증은 Clerk, 권한은 Supabase RLS. 화면에서 버튼을 숨기는 것에 의존하지 않고,
+    서버 액션과 데이터베이스 정책이 같은 규칙을 다시 강제합니다.
+  </div>
+
+  <h3>프로젝트 구조</h3>
+  <div class="structure">
+    <pre class="tree"><b>app/</b>
+  board/          목록 · 상세 · 글쓰기 · 수정
+  actions/        post · comment · like · view
+  components/     헤더 · 목록 · 폼 · 댓글
+  lib/            board.ts · supabase/
+<b>supabase/</b>
+  schema.sql      테이블 · GRANT · RLS · Storage
+<b>proxy.ts</b>         Clerk 미들웨어</pre>
+    <div>
+      <pre class="cmd">npm install
+cp .env.example .env.local
+npm run dev</pre>
+      <p>필요한 환경변수: Supabase URL · publishable key, Clerk publishable/secret key</p>
+    </div>
+  </div>
+  <div class="journey">
+    <span class="jstep"><b>1</b> 로그인</span><span class="jarrow">→</span>
+    <span class="jstep"><b>2</b> 글쓰기 · 첨부</span><span class="jarrow">→</span>
+    <span class="jstep"><b>3</b> 좋아요 · 댓글</span><span class="jarrow">→</span>
+    <span class="jstep"><b>4</b> 공지 · 관리</span>
+  </div>
+
+  <footer class="page-foot"><span>08 Board Supabase · 프로젝트 소개</span><span>02 / 07</span></footer>
+</section>
+
+<!-- ============ 03 SCREENS ============ -->
+<section class="page">
+  <header class="page-head">
+    <span class="kicker">02 / Screens</span>
+    <span class="pnum">03</span>
+  </header>
+
+  <h2>화면</h2>
+  <p class="lead" style="margin-bottom:4mm;">
+    실제 배포된 사이트의 화면입니다. 목록에서 공지가 상단에 고정되고, 상세에서는 첨부 이미지와
+    좋아요·댓글을 함께 사용할 수 있습니다.
+  </p>
+
+  <div class="screen-block">
+    <div class="browser crop">
+      <div class="browser-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="url">08boardsupabase.vercel.app/board</span>
+      </div>
+      <img src="screenshots/final-board.jpeg" alt="게시판 목록">
+    </div>
+    <div class="screen-cap"><span><b>게시판 목록</b> — 카테고리 탭, 검색, 공지 고정, 페이지네이션</span><span>01</span></div>
+  </div>
+
+  <div class="screen-bottom">
+    <div class="screen-block" style="margin-bottom:0;">
+      <div class="browser detail-frame">
+        <div class="browser-bar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="url">/board/[id]</span>
+        </div>
+        <img src="screenshots/final-post.jpeg" alt="게시글 상세">
+      </div>
+      <div class="screen-cap"><span><b>게시글 상세</b> — 첨부 이미지, 좋아요, 댓글</span><span>02</span></div>
+    </div>
+
+    <div>
+      <div class="browser write-frame">
+        <div class="browser-bar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="url">/board/new</span>
+        </div>
+        <img src="screenshots/03-write.jpeg" alt="글쓰기 화면">
+      </div>
+      <p class="side-cap"><b>글쓰기</b> — 카테고리, 제목, 내용, 첨부</p>
+      <ul class="bullets compact" style="margin-top:2.5mm;">
+        <li>Server Action + <span class="mono">useActionState</span> 오류 처리</li>
+        <li>이미지·PDF·TXT·ZIP, 5MB × 최대 3개</li>
+        <li>관리자에게만 공지 옵션 노출</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer class="page-foot"><span>08 Board Supabase · 프로젝트 소개</span><span>03 / 07</span></footer>
+</section>
+
+<!-- ============ 04 ARCHITECTURE ============ -->
+<section class="page">
+  <header class="page-head">
+    <span class="kicker">03 / Architecture</span>
+    <span class="pnum">04</span>
+  </header>
+
+  <h2>아키텍처</h2>
+  <p class="lead" style="margin-bottom:2mm;">
+    브라우저에서 시작한 요청은 Next.js Server Action을 거쳐 Clerk 세션 토큰과 함께 Supabase로 전달됩니다.
+    Supabase는 토큰의 <span class="mono">sub</span>를 사용자 ID로 사용해 RLS 정책을 적용합니다.
+  </p>
+
+  <div class="flow">
+    <div class="node">
+      <div class="nlabel">Client</div>
+      <h4>Browser</h4>
+      <ul>
+        <li>React 19 · Tailwind 4</li>
+        <li>Server Component 우선</li>
+        <li>좋아요/댓글만 Client</li>
+      </ul>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node dark">
+      <div class="nlabel">Application</div>
+      <h4>Next.js 16</h4>
+      <ul>
+        <li>App Router · Turbopack</li>
+        <li>Server Actions (CRUD)</li>
+        <li>proxy.ts (Clerk 미들웨어)</li>
+        <li>Vercel 배포</li>
+      </ul>
+    </div>
+    <div class="arrow">→</div>
+    <div class="stack">
+      <div class="node">
+        <div class="nlabel">Auth</div>
+        <h4>Clerk</h4>
+        <ul><li>세션 · JWT 발급</li><li>role: authenticated</li></ul>
+      </div>
+      <div class="node">
+        <div class="nlabel">Data</div>
+        <h4>Supabase</h4>
+        <ul><li>Postgres · Storage</li><li>RLS · SECURITY DEFINER</li></ul>
+      </div>
+    </div>
+  </div>
+  <p class="flow-note">Server Action이 Clerk 토큰을 <span class="mono">accessToken</span>으로 Supabase에 전달</p>
+
+  <h3>요청 흐름</h3>
+  <div class="steps">
+    <div class="step"><span class="n">1</span><span>Clerk로 로그인하면 세션 JWT가 발급됩니다.</span></div>
+    <div class="step"><span class="n">2</span><span>글쓰기 폼이 Server Action을 호출합니다.</span></div>
+    <div class="step"><span class="n">3</span><span>서버 액션이 Clerk 토큰을 Supabase 요청에 실어 보냅니다.</span></div>
+    <div class="step"><span class="n">4</span><span>Supabase가 JWT의 <span class="mono">sub</span>로 사용자를 식별합니다.</span></div>
+    <div class="step"><span class="n">5</span><span>RLS가 본인 글·댓글·좋아요만 쓰기를 허용합니다.</span></div>
+    <div class="step"><span class="n">6</span><span>Storage는 <span class="mono">&lt;sub&gt;/&lt;post_id&gt;/</span> 폴더만 허용합니다.</span></div>
+  </div>
+
+  <h3>기술 스택</h3>
+  <table>
+    <thead><tr><th>구분</th><th>선택</th><th>역할</th></tr></thead>
+    <tbody>
+      <tr><td>Framework</td><td>Next.js 16.5 (App Router)</td><td>SSR · Server Actions · 이미지 최적화</td></tr>
+      <tr><td>UI</td><td>React 19 · Tailwind CSS 4</td><td>컴포넌트 · 스타일 시스템</td></tr>
+      <tr><td>Auth</td><td>Clerk 7</td><td>로그인 · 세션 · JWT</td></tr>
+      <tr><td>Data</td><td>Supabase</td><td>Postgres · Storage · RLS</td></tr>
+      <tr><td>Deploy</td><td>Vercel</td><td>Production 배포 · 환경변수</td></tr>
+    </tbody>
+  </table>
+
+  <footer class="page-foot"><span>08 Board Supabase · 프로젝트 소개</span><span>04 / 07</span></footer>
+</section>
+
+<!-- ============ 05 DATA MODEL ============ -->
+<section class="page">
+  <header class="page-head">
+    <span class="kicker">04 / Data Model</span>
+    <span class="pnum">05</span>
+  </header>
+
+  <h2>데이터 모델</h2>
+  <p class="lead" style="margin-bottom:4mm;">
+    게시글을 중심으로 댓글·좋아요·첨부가 <span class="mono">on delete cascade</span>로 연결됩니다.
+    작성자는 Clerk의 <span class="mono">user_xxx</span> ID를 텍스트로 저장합니다.
+  </p>
+
+  <div class="tables">
+    <div class="tcard">
+      <div class="thead">board_posts <span>게시글</span></div>
+      <ul>
+        <li><span><b>id</b> uuid</span><span class="tag">PK</span></li>
+        <li><span>category · title · content</span></li>
+        <li><span>author_id · author_name</span></li>
+        <li><span>cover_image_url · view_count</span></li>
+        <li><span>created_at · updated_at</span></li>
+      </ul>
+    </div>
+
+    <div class="tcard">
+      <div class="thead">board_comments <span>댓글</span></div>
+      <ul>
+        <li><span><b>id</b> uuid</span><span class="tag">PK</span></li>
+        <li><span><b>post_id</b> uuid</span><span class="tag fk">FK</span></li>
+        <li><span>author_id · author_name</span></li>
+        <li><span>content · created_at</span></li>
+      </ul>
+    </div>
+
+    <div class="tcard">
+      <div class="thead">board_likes <span>좋아요</span></div>
+      <ul>
+        <li><span><b>post_id</b> uuid</span><span class="tag">PK</span></li>
+        <li><span><b>user_id</b> text</span><span class="tag">PK</span></li>
+        <li><span>created_at</span></li>
+        <li><span>중복 좋아요 방지</span></li>
+      </ul>
+    </div>
+
+    <div class="tcard">
+      <div class="thead">board_attachments <span>첨부</span></div>
+      <ul>
+        <li><span><b>id</b> uuid</span><span class="tag">PK</span></li>
+        <li><span><b>post_id</b> uuid</span><span class="tag fk">FK</span></li>
+        <li><span>file_name · file_path</span></li>
+        <li><span>public_url · mime_type · size</span></li>
+      </ul>
+    </div>
+
+    <div class="tcard">
+      <div class="thead">board_admins <span>관리자</span></div>
+      <ul>
+        <li><span><b>user_id</b> text</span><span class="tag">PK</span></li>
+        <li><span>created_at</span></li>
+        <li><span>RLS 정책은 함수로만 확인</span></li>
+        <li><span>직접 SELECT 권한 없음</span></li>
+      </ul>
+    </div>
+
+    <div class="tcard">
+      <div class="thead">관계 · 규칙 <span>RULES</span></div>
+      <ul>
+        <li><span>posts 1 : N comments</span></li>
+        <li><span>posts 1 : N likes</span></li>
+        <li><span>posts 1 : N attachments</span></li>
+        <li><span>글 삭제 → 자식 행 cascade</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="rel">
+    <b>조회 최적화</b> — 목록은 PostgREST의 <span class="mono">board_likes(count)</span>,
+    <span class="mono">board_comments(count)</span> 임베드를 사용해 N+1 없이 좋아요·댓글 수를 함께 가져옵니다.
+    조회수는 렌더링 중 UPDATE 대신 <span class="mono">board_increment_view(uuid)</span> RPC로 처리합니다.
+  </div>
+
+  <h3>주요 쿼리와 제약</h3>
+  <div class="sec-grid">
+    <pre><span class="c">// 목록: 공지 제외 · 최신순 · 좋아요/댓글 수 임베드</span>
+<span class="k">const</span> { data, count } = <span class="k">await</span> supabase
+  .from(<span class="s">"board_posts"</span>)
+  .select(
+    <span class="s">"*, board_likes(count), board_comments(count)"</span>,
+    { count: <span class="s">"exact"</span> }
+  )
+  .neq(<span class="s">"category"</span>, <span class="s">"notice"</span>)
+  .order(<span class="s">"created_at"</span>, { ascending: <span class="k">false</span> })
+  .range(from, to);</pre>
+    <ul class="bullets compact">
+      <li><b>category CHECK</b> — free · qna · info · notice</li>
+      <li><b>길이 제한</b> — 제목 120자, 내용 20,000자, 댓글 2,000자</li>
+      <li><b>좋아요 중복 방지</b> — <span class="mono">(post_id, user_id)</span> 복합 PK</li>
+      <li><b>인덱스</b> — posts(created_at), posts(category, created_at), comments(post_id), likes(post_id)</li>
+      <li><b>파일 검증</b> — MIME · 5MB · 최대 3개</li>
+    </ul>
+  </div>
+
+  <footer class="page-foot"><span>08 Board Supabase · 프로젝트 소개</span><span>05 / 07</span></footer>
+</section>
+
+<!-- ============ 06 SECURITY ============ -->
+<section class="page">
+  <header class="page-head">
+    <span class="kicker">05 / Security</span>
+    <span class="pnum">06</span>
+  </header>
+
+  <h2>보안 설계</h2>
+  <p class="lead" style="margin-bottom:3mm;">
+    “버튼을 숨겼으니 안전하다”에 기대지 않습니다. 화면, 서버 액션, 데이터베이스가
+    같은 소유자 규칙을 각각 강제합니다.
+  </p>
+
+  <div class="layers">
+    <div class="layer">
+      <div class="lnum">LAYER 1</div>
+      <h4>UI</h4>
+      <p>본인 글에만 수정·삭제 버튼을 렌더링합니다. 관리자에게만 공지 옵션을 보여줍니다.</p>
+    </div>
+    <div class="layer">
+      <div class="lnum">LAYER 2</div>
+      <h4>Server Action</h4>
+      <p><span class="mono">auth()</span>로 사용자 ID를 확인하고, 수정·삭제 쿼리에 <span class="mono">author_id</span> 조건을 겁니다.</p>
+    </div>
+    <div class="layer">
+      <div class="lnum">LAYER 3</div>
+      <h4>Supabase RLS</h4>
+      <p>JWT의 <span class="mono">sub</span>와 <span class="mono">author_id</span>가 다르면 DB가 최종적으로 거부합니다.</p>
+    </div>
+  </div>
+
+  <div class="sec-grid">
+    <div>
+      <h3 style="margin-top:0;">RLS 정책</h3>
+      <pre><span class="c">-- 본인 글 또는 관리자만 수정</span>
+<span class="k">create policy</span> <span class="s">"board_posts_update"</span>
+  <span class="k">on</span> public.board_posts <span class="k">for update</span> <span class="k">to</span> authenticated
+  <span class="k">using</span> (
+    author_id = (auth.jwt() ->> <span class="s">'sub'</span>)
+    <span class="k">or</span> public.board_is_admin()
+  )
+  <span class="k">with check</span> (
+    (author_id = (auth.jwt() ->> <span class="s">'sub'</span>) <span class="k">or</span> public.board_is_admin())
+    <span class="k">and</span> (category &lt;&gt; <span class="s">'notice'</span> <span class="k">or</span> public.board_is_admin())
+  );</pre>
+      <pre><span class="c">-- 공지 여부는 SECURITY DEFINER 함수로만 판별</span>
+<span class="k">create function</span> public.board_is_admin()
+<span class="k">returns boolean</span> <span class="k">language sql stable security definer</span>
+<span class="k">as</span> $$
+  <span class="k">select exists</span> (
+    <span class="k">select</span> 1 <span class="k">from</span> public.board_admins
+    <span class="k">where</span> user_id = (auth.jwt() ->> <span class="s">'sub'</span>)
+  );
+$$;</pre>
+    </div>
+
+    <div>
+      <h3 style="margin-top:0;">추가 방어</h3>
+      <ul class="bullets">
+        <li><b>GRANT 먼저, RLS 다음</b> — 테이블 권한이 없으면 정책 이전에 <span class="mono">permission denied</span>가 납니다.</li>
+        <li><b>Storage 경로 격리</b> — <span class="mono">&lt;sub&gt;/&lt;post_id&gt;/파일</span> 폴더에만 업로드·삭제를 허용합니다.</li>
+        <li><b>관리자 명단 비공개</b> — <span class="mono">board_admins</span>는 anon/authenticated에 SELECT 권한을 주지 않습니다.</li>
+        <li><b>첨부 정리</b> — 글을 삭제하면 DB 행(cascade)과 Storage 객체를 함께 지웁니다.</li>
+        <li><b>입력 검증</b> — 제목 120자, 내용 20,000자, 댓글 2,000자, 파일 5MB·3개로 서버에서 제한합니다.</li>
+        <li><b>service role 미사용</b> — 서버 액션도 사용자 토큰으로만 동작합니다.</li>
+      </ul>
+
+      <div class="callout" style="margin-top:4mm;">
+        <b>검증됨</b> — 비로그인 상태의 쓰기 요청과 관리자 테이블 조회는 실제로 <b>401</b>로 차단되는 것을 확인했습니다.
+      </div>
+    </div>
+  </div>
+
+  <footer class="page-foot"><span>08 Board Supabase · 프로젝트 소개</span><span>06 / 07</span></footer>
+</section>
+
+<!-- ============ 07 VERIFICATION ============ -->
+<section class="page">
+  <header class="page-head">
+    <span class="kicker">06 / Verification &amp; Ops</span>
+    <span class="pnum">07</span>
+  </header>
+
+  <h2>검증과 운영</h2>
+  <p class="lead" style="margin-bottom:3mm;">
+    로컬과 배포 환경에서 핵심 흐름을 직접 확인했습니다. 아래 항목은 모두 실제로 수행한 테스트입니다.
+  </p>
+
+  <h3 style="margin-top:2mm;">테스트 체크리스트</h3>
+  <div class="checks">
+    <div class="check"><span class="ck">✓</span><span>로그인 후 글 작성 · 이미지 첨부</span></div>
+    <div class="check"><span class="ck">✓</span><span>글 수정 → “수정됨” 표시 · 반영</span></div>
+    <div class="check"><span class="ck">✓</span><span>글 삭제 → 댓글·좋아요·첨부 cascade</span></div>
+    <div class="check"><span class="ck">✓</span><span>Storage 객체 삭제 확인</span></div>
+    <div class="check"><span class="ck">✓</span><span>좋아요 토글 · 댓글 작성/삭제</span></div>
+    <div class="check"><span class="ck">✓</span><span>검색 · 카테고리 · 페이지 이동</span></div>
+    <div class="check"><span class="ck">✓</span><span>관리자 공지 작성 · 상단 고정</span></div>
+    <div class="check"><span class="ck">✓</span><span>비로그인 INSERT → 401 차단</span></div>
+    <div class="check"><span class="ck">✓</span><span>관리자 테이블 조회 → 401 차단</span></div>
+    <div class="check"><span class="ck">✓</span><span>tsc · eslint · next build 통과</span></div>
+    <div class="check"><span class="ck">✓</span><span>Vercel Production 배포</span></div>
+    <div class="check"><span class="ck">✓</span><span>배포 도메인에서 Clerk 로그인 모달 확인</span></div>
+  </div>
+
+  <h3>운영 참고</h3>
+  <div class="ops">
+    <div class="op">
+      <h4>업로드 크기</h4>
+      <p>Vercel 서버리스 함수는 요청 본문 4.5MB 제한이 있습니다. 큰 파일은 브라우저 → Storage 직접 업로드로 전환하는 것이 좋습니다.</p>
+    </div>
+    <div class="op">
+      <h4>Clerk 인스턴스</h4>
+      <p>현재는 개발용 키입니다. 실제 서비스 전에 Production 인스턴스와 도메인 설정으로 전환해야 합니다.</p>
+    </div>
+    <div class="op">
+      <h4>첨부 공개 범위</h4>
+      <p><span class="mono">board-files</span>는 Public 버킷입니다. 비공개가 필요하면 private 버킷 + signed URL로 바꾸세요.</p>
+    </div>
+  </div>
+
+  <div class="next">
+    <h4>다음 단계</h4>
+    <ol>
+      <li>GitHub push 시 Vercel 자동 배포 연결 (GitHub App 설치 + Production Branch <span class="mono">master</span>)</li>
+      <li>대용량 첨부를 위한 Storage 직접 업로드</li>
+      <li>Clerk Production 인스턴스 전환 및 도메인 설정</li>
+      <li>관리자 페이지(회원·게시글 관리)와 신고/차단 기능</li>
+    </ol>
+  </div>
+
+  <div class="closing">
+    <div>
+      <h3>08 Board Supabase</h3>
+      <p>Next.js 16 · Clerk · Supabase로 만든 게시판</p>
+    </div>
+    <div class="links">
+      LIVE &nbsp;<b>08boardsupabase.vercel.app</b><br>
+      GITHUB &nbsp;<b>github.com/devtoxa/08_board_supabase</b>
+    </div>
+  </div>
+
+  <footer class="page-foot"><span>08 Board Supabase · 프로젝트 소개 · 2026. 12. 04</span><span>07 / 07</span></footer>
+</section>
+
+</body>
+</html>

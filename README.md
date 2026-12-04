@@ -10,6 +10,8 @@ Clerk로 로그인하고 Supabase(Postgres + Storage)에 글·댓글·첨부파�
 | --- | --- |
 | ![상세](docs/screenshots/02-post.jpeg) | ![글쓰기](docs/screenshots/03-write.jpeg) |
 
+📄 **[프로젝트 소개 PDF (7페이지)](docs/08_board_supabase-intro.pdf)**
+
 ## 기능
 
 - Clerk 로그인 / 로그아웃 (모달 로그인, `UserButton`)
